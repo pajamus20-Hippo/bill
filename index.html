@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>บิล · HIPPO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f3efe9; font-family: 'Noto Sans Thai', sans-serif; color: #2b2420; font-size: 16px; }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 16px 14px 32px; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+  .shop { text-align: center; }
+  .shop h1 { font-size: 19px; margin: 0 0 4px; color: #7a4a2a; line-height: 1.4; }
+  .muted { color: #8a7f77; font-size: 13px; }
+  .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .label { color: #8a7f77; font-size: 13px; }
+  .big { font-weight: 700; font-size: 17px; }
+  .badge { display: inline-block; padding: 3px 12px; border-radius: 99px; font-size: 13px; font-weight: 600; margin: 8px 0 4px; }
+  .badge.ok { background: #e3f3e6; color: #2e7d3c; }
+  .badge.wait { background: #fdf0dc; color: #a2620e; }
+  h2 { font-size: 17px; margin: 0 0 10px; }
+  .item { padding: 10px 0; border-bottom: 1px solid #eee5dd; }
+  .item:last-of-type { border-bottom: none; }
+  .sum { border-top: 1px solid #e6dcd3; margin-top: 4px; padding-top: 10px; }
+  .sum .row { margin: 4px 0; }
+  .net { color: #7a4a2a; font-weight: 700; font-size: 20px; margin-top: 8px !important; }
+  .qr { text-align: center; }
+  .qr img, .qr svg { width: 230px; height: 230px; }
+  .pp { display: inline-block; background: #113566; color: #fff; font-weight: 700; padding: 4px 14px; border-radius: 6px; font-size: 14px; margin-bottom: 8px; }
+  .btn { display: block; width: 100%; padding: 14px; border: none; border-radius: 10px; font: 600 17px 'Noto Sans Thai', sans-serif; cursor: pointer; text-align: center; }
+  .btn-main { background: #7a4a2a; color: #fff; }
+  .btn-main:disabled { opacity: .5; }
+  .file { display: block; border: 2px dashed #d8c8b9; border-radius: 10px; padding: 18px; text-align: center; color: #7a4a2a; cursor: pointer; margin-bottom: 10px; }
+  #preview { max-width: 100%; border-radius: 8px; margin-bottom: 10px; display: none; }
+  .msg { margin-top: 10px; font-size: 14px; text-align: center; }
+  .msg.ok { color: #2e7d3c; } .msg.err { color: #c0392b; }
+  .center { text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="card center muted">กำลังโหลดบิล…</div></div>
+
+<script>
+// หลังบ้าน (Google Apps Script web app)
+const API = 'https://script.google.com/macros/s/AKfycby1ap9AU1ewOo87niR57hrIKlIUkl9Z44vE51j2i69jsm_U2lKSqB4Cw64FlN8i-cY/exec';
+const TOKEN = (new URLSearchParams(location.search).get('b') || '').replace(/[^a-f0-9]/gi, '').slice(0, 32);
+const app = document.getElementById('app');
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const n2 = n => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function fail(text) { app.innerHTML = '<div class="card center"><p>' + esc(text) + '</p><p class="muted">ติดต่อร้าน Hippo baking&amp;patisserie</p></div>'; }
+
+async function load() {
+  if (!TOKEN) return fail('ลิงก์บิลไม่ถูกต้อง');
+  try {
+    const res = await fetch(API + '?api=1&b=' + encodeURIComponent(TOKEN), { credentials: 'omit' });
+    const D = await res.json();
+    if (!D || D.notFound) return fail('ไม่พบบิลนี้');
+    if (D.cancelled) return fail('บิล ' + D.billNo + ' ถูกยกเลิกแล้ว');
+    render(D);
+  } catch (e) { fail('โหลดบิลไม่สำเร็จ ลองรีเฟรชอีกครั้ง'); }
+}
+
+function render(D) {
+  document.title = 'บิล ' + D.billNo + ' · HIPPO';
+  let h = '';
+  h += '<div class="card shop"><h1>' + esc(D.shop.name) + '</h1>' + (D.shop.tel ? '<div class="muted">โทร ' + esc(D.shop.tel) + '</div>' : '') + '</div>';
+
+  h += '<div class="card"><div class="row"><div><div class="label">เลขที่บิล</div><div class="big">' + esc(D.billNo) + '</div></div>' +
+       '<div style="text-align:right"><div class="label">วันที่ส่ง</div><div class="big">' + esc(D.date) + '</div></div></div>';
+  h += D.paid ? '<span class="badge ok">ชำระแล้ว' + (D.paidDate ? ' ' + esc(D.paidDate) : '') + '</span>'
+              : (D.slipSent ? '<span class="badge wait">แนบสลิปแล้ว รอร้านตรวจ</span>' : '<span class="badge wait">รอชำระเงิน</span>');
+  h += '<div class="label" style="margin-top:6px">ลูกค้า</div><div class="big" style="font-size:16px">' + esc(D.cust.name) + '</div>';
+  if (D.note) h += '<div class="muted" style="margin-top:4px">' + esc(D.note) + '</div>';
+  h += '</div>';
+
+  h += '<div class="card"><h2>รายการสั่ง</h2>';
+  D.items.forEach(it => {
+    h += '<div class="item"><div class="row"><div>' + esc(it.name) +
+         (it.opt ? '<div class="muted">' + esc(it.opt) + '</div>' : '') +
+         '<div class="muted">' + Number(it.qty).toLocaleString('en-US') + ' × ' + n2(it.unit) + '</div></div><div>' + n2(it.amount) + '</div></div></div>';
+  });
+  h += '<div class="sum"><div class="row"><span>ยอดสินค้า</span><span>' + n2(D.sub) + '</span></div>';
+  if (D.disc) h += '<div class="row"><span>ส่วนลด</span><span>−' + n2(D.disc) + '</span></div>';
+  h += '<div class="row"><span>ค่าจัดส่ง</span><span>' + (D.ship > 0 ? n2(D.ship) : 'ฟรี') + '</span></div>';
+  h += '<div class="row net"><span>ยอดชำระ</span><span>' + n2(D.net) + ' ฿</span></div></div></div>';
+
+  if (!D.paid) {
+    h += '<div class="card qr"><h2>สแกนจ่ายด้วยพร้อมเพย์</h2>';
+    if (D.pay.qr) h += '<div class="pp">PromptPay</div><div id="qr"></div><div class="big" style="margin-top:6px">' + n2(D.net) + ' บาท</div>';
+    if (D.pay.name) h += '<div class="muted" style="margin-top:6px">ชื่อบัญชี ' + esc(D.pay.name) + '</div>';
+    if (D.pay.bank) h += '<div class="muted">' + esc(D.pay.bank) + '</div>';
+    h += '<div class="muted" style="margin-top:8px">กดค้างที่ QR เพื่อบันทึกรูป แล้วเปิดในแอปธนาคาร</div></div>';
+
+    h += '<div class="card"><h2>แนบสลิปโอนเงิน</h2>' +
+         (D.slipSent ? '<div class="msg ok" style="margin:0 0 10px">ร้านได้รับสลิปแล้ว ' + esc(D.slipTime) + ' แนบเพิ่มได้ถ้าโอนหลายครั้ง</div>' : '') +
+         '<label class="file" id="pick">📎 แตะเพื่อเลือกรูปสลิป<input type="file" id="f" accept="image/*,application/pdf" hidden></label>' +
+         '<img id="preview" alt=""><button class="btn btn-main" id="send" disabled>ส่งสลิป</button><div class="msg" id="m"></div></div>';
+  }
+
+  h += '<div class="center muted">' + esc(D.shop.name) + (D.shop.tel ? ' · ' + esc(D.shop.tel) : '') + '</div>';
+  app.innerHTML = h;
+
+  if (!D.paid && D.pay.qr && window.qrcode) {
+    const q = qrcode(0, 'M'); q.addData(D.pay.qr); q.make();
+    document.getElementById('qr').innerHTML = q.createImgTag(6, 8);
+  }
+  if (!D.paid) bindSlip();
+}
+
+function bindSlip() {
+  const f = document.getElementById('f'), send = document.getElementById('send'), m = document.getElementById('m'), pv = document.getElementById('preview'), pick = document.getElementById('pick');
+  let fileData = null, fileName = '';
+  f.onchange = async () => {
+    const file = f.files[0]; if (!file) return;
+    m.className = 'msg'; m.textContent = 'กำลังเตรียมไฟล์…';
+    try {
+      fileName = file.name;
+      fileData = file.type === 'application/pdf' ? await readAsDataURL(file) : await shrink(file);
+      if (file.type !== 'application/pdf') { pv.src = fileData; pv.style.display = 'block'; } else { pv.style.display = 'none'; }
+      pick.firstChild.textContent = '📎 ' + file.name + ' (แตะเพื่อเปลี่ยน)';
+      send.disabled = false; m.textContent = '';
+    } catch (e) { m.className = 'msg err'; m.textContent = 'อ่านไฟล์ไม่ได้ ลองเลือกใหม่'; }
+  };
+  send.onclick = async () => {
+    if (!fileData) return;
+    send.disabled = true; m.className = 'msg'; m.textContent = 'กำลังส่ง…';
+    try {
+      const res = await fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify({ token: TOKEN, dataUrl: fileData, fileName: fileName }) });
+      const r = await res.json();
+      if (!r || !r.ok) throw new Error(r && r.error ? r.error : 'ส่งไม่สำเร็จ');
+      m.className = 'msg ok'; m.textContent = '✅ ส่งสลิปแล้ว ' + r.time + ' ร้านจะตรวจและยืนยันให้ค่ะ';
+      send.style.display = 'none';
+    } catch (e) { send.disabled = false; m.className = 'msg err'; m.textContent = 'ส่งไม่สำเร็จ: ' + e.message; }
+  };
+}
+
+function readAsDataURL(file) {
+  return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(file); });
+}
+/** ย่อรูปให้ด้านยาวไม่เกิน 1600px → JPEG (ส่งเร็วบนมือถือ) */
+async function shrink(file) {
+  const url = await readAsDataURL(file);
+  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+  const s = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.85);
+}
+
+load();
+</script>
+</body>
+</html>
