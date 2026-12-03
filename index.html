@@ -3,154 +3,189 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
 <title>บิล · HIPPO</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+  // ลิงก์เว็บแอป Apps Script ของไฟล์ HIPPO-ขาย-v2 (ลงท้าย /exec)
+  // ถ้ากด «การทำให้ใช้งานได้รายการใหม่» แล้วได้ลิงก์ใหม่ ให้แก้บรรทัดนี้
+  const API = 'https://script.google.com/macros/s/AKfycby1ap9AU1ewOo87niR57hrIKlIUkl9Z44vE51j2i69jsm_U2lKSqB4Cw64FlN8i-cY/exec';
+</script>
 <style>
-  * { box-sizing: border-box; }
-  body { margin: 0; background: #f3efe9; font-family: 'Noto Sans Thai', sans-serif; color: #2b2420; font-size: 16px; }
-  .wrap { max-width: 480px; margin: 0 auto; padding: 16px 14px 32px; }
-  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
-  .shop { text-align: center; }
-  .shop h1 { font-size: 19px; margin: 0 0 4px; color: #7a4a2a; line-height: 1.4; }
-  .muted { color: #8a7f77; font-size: 13px; }
-  .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-  .label { color: #8a7f77; font-size: 13px; }
-  .big { font-weight: 700; font-size: 17px; }
-  .badge { display: inline-block; padding: 3px 12px; border-radius: 99px; font-size: 13px; font-weight: 600; margin: 8px 0 4px; }
-  .badge.ok { background: #e3f3e6; color: #2e7d3c; }
-  .badge.wait { background: #fdf0dc; color: #a2620e; }
-  h2 { font-size: 17px; margin: 0 0 10px; }
-  .item { padding: 10px 0; border-bottom: 1px solid #eee5dd; }
-  .item:last-of-type { border-bottom: none; }
-  .sum { border-top: 1px solid #e6dcd3; margin-top: 4px; padding-top: 10px; }
-  .sum .row { margin: 4px 0; }
-  .net { color: #7a4a2a; font-weight: 700; font-size: 20px; margin-top: 8px !important; }
-  .qr { text-align: center; }
-  .qr img, .qr svg { width: 230px; height: 230px; }
-  .pp { display: inline-block; background: #113566; color: #fff; font-weight: 700; padding: 4px 14px; border-radius: 6px; font-size: 14px; margin-bottom: 8px; }
-  .btn { display: block; width: 100%; padding: 14px; border: none; border-radius: 10px; font: 600 17px 'Noto Sans Thai', sans-serif; cursor: pointer; text-align: center; }
-  .btn-main { background: #7a4a2a; color: #fff; }
-  .btn-main:disabled { opacity: .5; }
-  .file { display: block; border: 2px dashed #d8c8b9; border-radius: 10px; padding: 18px; text-align: center; color: #7a4a2a; cursor: pointer; margin-bottom: 10px; }
-  #preview { max-width: 100%; border-radius: 8px; margin-bottom: 10px; display: none; }
-  .msg { margin-top: 10px; font-size: 14px; text-align: center; }
-  .msg.ok { color: #2e7d3c; } .msg.err { color: #c0392b; }
-  .center { text-align: center; }
+  :root { --brand:#7a4a2a; --soft:#f7efe7; --ok:#2e7d32; --warn:#b26a00; --line:#e6ddd4; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#f3efe9; font-family:'Sarabun',Tahoma,sans-serif; color:#2b2420; font-size:16px; }
+  .wrap { max-width:520px; margin:0 auto; padding:16px 14px 40px; }
+  .card { background:#fff; border-radius:14px; padding:18px 16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  .shop { text-align:center; }
+  .shop h1 { font-size:20px; margin:0 0 2px; color:var(--brand); }
+  .muted { color:#857a70; font-size:14px; }
+  .small { font-size:13px; }
+  .row { display:flex; justify-content:space-between; gap:12px; }
+  .badge { display:inline-block; padding:3px 12px; border-radius:99px; font-weight:600; font-size:14px; }
+  .b-paid { background:#e5f4e6; color:var(--ok); }
+  .b-wait { background:#fff3dd; color:var(--warn); }
+  .b-slip { background:#e8eef7; color:#2f4a73; }
+  h2 { font-size:17px; margin:0 0 10px; }
+  table { width:100%; border-collapse:collapse; }
+  td { padding:8px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+  td.n { text-align:right; white-space:nowrap; padding-left:8px; }
+  .sum td { border:0; padding:3px 0; }
+  .net td { font-weight:700; font-size:19px; color:var(--brand); padding-top:8px; }
+  .qr { text-align:center; }
+  .qr img { width:230px; height:230px; image-rendering:pixelated; }
+  .btn { display:block; width:100%; padding:14px; border:0; border-radius:12px; font:inherit; font-weight:600; font-size:17px; cursor:pointer; text-align:center; text-decoration:none; }
+  .btn-main { background:var(--brand); color:#fff; }
+  .btn-sub { background:var(--soft); color:var(--brand); margin-top:10px; }
+  .btn:disabled { opacity:.55; }
+  .msg { margin-top:10px; font-size:15px; text-align:center; }
+  .ok { color:var(--ok); } .err { color:#c62828; }
+  .center { text-align:center; }
 </style>
 </head>
 <body>
 <div class="wrap" id="app"><div class="card center muted">กำลังโหลดบิล…</div></div>
 
 <script>
-// หลังบ้าน (Google Apps Script web app)
-const API = 'https://script.google.com/macros/s/AKfycby1ap9AU1ewOo87niR57hrIKlIUkl9Z44vE51j2i69jsm_U2lKSqB4Cw64FlN8i-cY/exec';
-const TOKEN = (new URLSearchParams(location.search).get('b') || '').replace(/[^a-f0-9]/gi, '').slice(0, 32);
+const token = (new URLSearchParams(location.search).get('b') || '').replace(/[^a-f0-9]/gi, '').slice(0, 32);
 const app = document.getElementById('app');
+let D = null;
 
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const n2 = n => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const money = n => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-function fail(text) { app.innerHTML = '<div class="card center"><p>' + esc(text) + '</p><p class="muted">ติดต่อร้าน Hippo baking&amp;patisserie</p></div>'; }
-
-async function load() {
-  if (!TOKEN) return fail('ลิงก์บิลไม่ถูกต้อง');
-  try {
-    const res = await fetch(API + '?api=1&b=' + encodeURIComponent(TOKEN), { credentials: 'omit' });
-    const D = await res.json();
-    if (!D || D.notFound) return fail('ไม่พบบิลนี้');
-    if (D.cancelled) return fail('บิล ' + D.billNo + ' ถูกยกเลิกแล้ว');
-    render(D);
-  } catch (e) { fail('โหลดบิลไม่สำเร็จ ลองรีเฟรชอีกครั้ง'); }
+async function api(params) {
+  const r = await fetch(API + '?' + new URLSearchParams(params));
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'เกิดข้อผิดพลาด');
+  return j;
 }
 
-function render(D) {
+async function load() {
+  if (!token) { app.innerHTML = '<div class="card center">ไม่พบรหัสบิลในลิงก์ กรุณาเปิดจากลิงก์ที่ร้านส่งให้</div>'; return; }
+  try {
+    D = (await api({ api: 'bill', b: token })).data;
+    render();
+  } catch (e) {
+    app.innerHTML = '<div class="card center err">โหลดบิลไม่สำเร็จ: ' + esc(e.message) + '<br><br><button class="btn btn-sub" onclick="location.reload()">ลองใหม่</button></div>';
+  }
+}
+
+function render() {
+  if (!D) { app.innerHTML = '<div class="card center">ไม่พบบิลนี้ หรือลิงก์หมดอายุ กรุณาติดต่อร้าน</div>'; return; }
+  if (D.cancelled) { app.innerHTML = '<div class="card center">บิล ' + esc(D.billNo) + ' ถูกยกเลิกแล้ว</div>'; return; }
   document.title = 'บิล ' + D.billNo + ' · HIPPO';
-  let h = '';
-  h += '<div class="card shop"><h1>' + esc(D.shop.name) + '</h1>' + (D.shop.tel ? '<div class="muted">โทร ' + esc(D.shop.tel) + '</div>' : '') + '</div>';
 
-  h += '<div class="card"><div class="row"><div><div class="label">เลขที่บิล</div><div class="big">' + esc(D.billNo) + '</div></div>' +
-       '<div style="text-align:right"><div class="label">วันที่ส่ง</div><div class="big">' + esc(D.date) + '</div></div></div>';
-  h += D.paid ? '<span class="badge ok">ชำระแล้ว' + (D.paidDate ? ' ' + esc(D.paidDate) : '') + '</span>'
-              : (D.slipSent ? '<span class="badge wait">แนบสลิปแล้ว รอร้านตรวจ</span>' : '<span class="badge wait">รอชำระเงิน</span>');
-  h += '<div class="label" style="margin-top:6px">ลูกค้า</div><div class="big" style="font-size:16px">' + esc(D.cust.name) + '</div>';
-  if (D.note) h += '<div class="muted" style="margin-top:4px">' + esc(D.note) + '</div>';
-  h += '</div>';
+  const badge = D.paid
+    ? '<span class="badge b-paid">จ่ายแล้ว' + (D.method ? ' · ' + esc(D.method) : '') + '</span>'
+    : D.slipSent ? '<span class="badge b-slip">แนบสลิปแล้ว · รอร้านตรวจ</span>'
+    : '<span class="badge b-wait">รอชำระ</span>';
 
-  h += '<div class="card"><h2>รายการสั่ง</h2>';
-  D.items.forEach(it => {
-    h += '<div class="item"><div class="row"><div>' + esc(it.name) +
-         (it.opt ? '<div class="muted">' + esc(it.opt) + '</div>' : '') +
-         '<div class="muted">' + Number(it.qty).toLocaleString('en-US') + ' × ' + n2(it.unit) + '</div></div><div>' + n2(it.amount) + '</div></div></div>';
-  });
-  h += '<div class="sum"><div class="row"><span>ยอดสินค้า</span><span>' + n2(D.sub) + '</span></div>';
-  if (D.disc) h += '<div class="row"><span>ส่วนลด</span><span>−' + n2(D.disc) + '</span></div>';
-  h += '<div class="row"><span>ค่าจัดส่ง</span><span>' + (D.ship > 0 ? n2(D.ship) : 'ฟรี') + '</span></div>';
-  h += '<div class="row net"><span>ยอดชำระ</span><span>' + n2(D.net) + ' ฿</span></div></div></div>';
+  const items = D.items.map(it =>
+    '<tr><td>' + esc(it.name) + (it.opt ? ' <span class="muted">(' + esc(it.opt) + ')</span>' : '') +
+    '<div class="muted small">' + it.qty + ' × ' + money(it.unit) + '</div></td>' +
+    '<td class="n">' + money(it.amount) + '</td></tr>').join('');
 
-  if (!D.paid) {
-    h += '<div class="card qr"><h2>สแกนจ่ายด้วยพร้อมเพย์</h2>';
-    if (D.pay.qr) h += '<div class="pp">PromptPay</div><div id="qr"></div><div class="big" style="margin-top:6px">' + n2(D.net) + ' บาท</div>';
-    if (D.pay.name) h += '<div class="muted" style="margin-top:6px">ชื่อบัญชี ' + esc(D.pay.name) + '</div>';
-    if (D.pay.bank) h += '<div class="muted">' + esc(D.pay.bank) + '</div>';
-    h += '<div class="muted" style="margin-top:8px">กดค้างที่ QR เพื่อบันทึกรูป แล้วเปิดในแอปธนาคาร</div></div>';
+  let html = '';
+  html += '<div class="card shop"><h1>' + esc(D.shop.name || 'HIPPO') + '</h1>' +
+          (D.shop.addr ? '<div class="muted small">' + esc(D.shop.addr) + '</div>' : '') +
+          (D.shop.tel ? '<div class="muted small">โทร ' + esc(D.shop.tel) + '</div>' : '') + '</div>';
 
-    h += '<div class="card"><h2>แนบสลิปโอนเงิน</h2>' +
-         (D.slipSent ? '<div class="msg ok" style="margin:0 0 10px">ร้านได้รับสลิปแล้ว ' + esc(D.slipTime) + ' แนบเพิ่มได้ถ้าโอนหลายครั้ง</div>' : '') +
-         '<label class="file" id="pick">📎 แตะเพื่อเลือกรูปสลิป<input type="file" id="f" accept="image/*,application/pdf" hidden></label>' +
-         '<img id="preview" alt=""><button class="btn btn-main" id="send" disabled>ส่งสลิป</button><div class="msg" id="m"></div></div>';
+  html += '<div class="card"><div class="row"><div><b>บิล ' + esc(D.billNo) + '</b><div class="muted small">วันที่ ' + esc(D.date) + '</div></div><div>' + badge + '</div></div>' +
+          '<div style="margin-top:10px"><span class="muted">ลูกค้า</span> ' + esc(D.cust.name) + '</div>' +
+          (D.note ? '<div class="muted small" style="margin-top:4px">' + esc(D.note) + '</div>' : '') + '</div>';
+
+  html += '<div class="card"><h2>รายการ</h2><table>' + items + '</table><table class="sum" style="margin-top:8px">' +
+          '<tr><td>รวมค่าสินค้า</td><td class="n">' + money(D.sub) + '</td></tr>' +
+          (D.disc ? '<tr><td>ส่วนลด</td><td class="n">-' + money(D.disc) + '</td></tr>' : '') +
+          (D.ship ? '<tr><td>ค่าจัดส่ง</td><td class="n">' + money(D.ship) + '</td></tr>' : '') +
+          '<tr class="net"><td>ยอดสุทธิ</td><td class="n">' + money(D.net) + ' บาท</td></tr></table></div>';
+
+  if (D.paid) {
+    html += '<div class="card center"><div class="ok" style="font-weight:600">ร้านได้รับเงินแล้ว' + (D.paidDate ? ' เมื่อ ' + esc(D.paidDate) : '') + ' ขอบคุณค่ะ</div></div>';
+  } else {
+    html += '<div class="card qr"><h2>สแกนจ่ายด้วยพร้อมเพย์</h2>' +
+            (D.pay.qr ? '<div id="qr"></div><div class="muted small">ยอด ' + money(D.net) + ' บาท ขึ้นอัตโนมัติ</div>' : '<div class="muted">ร้านยังไม่ได้ตั้งค่าพร้อมเพย์</div>') +
+            (D.pay.name ? '<div style="margin-top:8px">ชื่อบัญชี <b>' + esc(D.pay.name) + '</b></div>' : '') +
+            (D.pay.bank ? '<div class="muted small">' + esc(D.pay.bank) + '</div>' : '') + '</div>';
+
+    html += '<div class="card"><h2>แนบสลิป</h2>' +
+            (D.slipSent ? '<div class="muted small" style="margin-bottom:8px">แนบสลิปแล้ว' + (D.slipTime ? ' เมื่อ ' + esc(D.slipTime) : '') + ' · แนบเพิ่มได้</div>' : '') +
+            '<input type="file" id="slip" accept="image/*,application/pdf" hidden>' +
+            '<button class="btn btn-main" id="slipBtn" onclick="document.getElementById(\'slip\').click()">เลือกรูปสลิป</button>' +
+            '<div class="msg" id="slipMsg"></div></div>';
   }
 
-  h += '<div class="center muted">' + esc(D.shop.name) + (D.shop.tel ? ' · ' + esc(D.shop.tel) : '') + '</div>';
-  app.innerHTML = h;
+  html += '<div class="card"><button class="btn btn-sub" id="pdfBtn" onclick="getPdf()">' +
+          (D.paid ? 'ดาวน์โหลดใบเสร็จรับเงิน (PDF)' : 'ดาวน์โหลดใบแจ้งหนี้ (PDF)') + '</button><div class="msg" id="pdfMsg"></div></div>';
 
-  if (!D.paid && D.pay.qr && window.qrcode) {
+  app.innerHTML = html;
+
+  if (!D.paid && D.pay.qr) {
     const q = qrcode(0, 'M'); q.addData(D.pay.qr); q.make();
     document.getElementById('qr').innerHTML = q.createImgTag(6, 8);
   }
-  if (!D.paid) bindSlip();
+  const f = document.getElementById('slip');
+  if (f) f.addEventListener('change', uploadSlip);
 }
 
-function bindSlip() {
-  const f = document.getElementById('f'), send = document.getElementById('send'), m = document.getElementById('m'), pv = document.getElementById('preview'), pick = document.getElementById('pick');
-  let fileData = null, fileName = '';
-  f.onchange = async () => {
-    const file = f.files[0]; if (!file) return;
-    m.className = 'msg'; m.textContent = 'กำลังเตรียมไฟล์…';
-    try {
-      fileName = file.name;
-      fileData = file.type === 'application/pdf' ? await readAsDataURL(file) : await shrink(file);
-      if (file.type !== 'application/pdf') { pv.src = fileData; pv.style.display = 'block'; } else { pv.style.display = 'none'; }
-      pick.firstChild.textContent = '📎 ' + file.name + ' (แตะเพื่อเปลี่ยน)';
-      send.disabled = false; m.textContent = '';
-    } catch (e) { m.className = 'msg err'; m.textContent = 'อ่านไฟล์ไม่ได้ ลองเลือกใหม่'; }
-  };
-  send.onclick = async () => {
-    if (!fileData) return;
-    send.disabled = true; m.className = 'msg'; m.textContent = 'กำลังส่ง…';
-    try {
-      const res = await fetch(API, { method: 'POST', credentials: 'omit', body: JSON.stringify({ token: TOKEN, dataUrl: fileData, fileName: fileName }) });
-      const r = await res.json();
-      if (!r || !r.ok) throw new Error(r && r.error ? r.error : 'ส่งไม่สำเร็จ');
-      m.className = 'msg ok'; m.textContent = '✅ ส่งสลิปแล้ว ' + r.time + ' ร้านจะตรวจและยืนยันให้ค่ะ';
-      send.style.display = 'none';
-    } catch (e) { send.disabled = false; m.className = 'msg err'; m.textContent = 'ส่งไม่สำเร็จ: ' + e.message; }
-  };
+// ย่อรูปบนมือถือก่อนส่ง (ด้านยาวไม่เกิน 1600px)
+function toDataUrl(file) {
+  return new Promise((ok, fail) => {
+    const rd = new FileReader();
+    rd.onerror = () => fail(new Error('อ่านไฟล์ไม่ได้'));
+    rd.onload = () => {
+      if (file.type === 'application/pdf') return ok(rd.result);
+      const img = new Image();
+      img.onerror = () => ok(rd.result);
+      img.onload = () => {
+        const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        ok(c.toDataURL('image/jpeg', 0.85));
+      };
+      img.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+  });
 }
 
-function readAsDataURL(file) {
-  return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(file); });
+async function uploadSlip(ev) {
+  const file = ev.target.files[0]; if (!file) return;
+  const btn = document.getElementById('slipBtn'), msg = document.getElementById('slipMsg');
+  btn.disabled = true; msg.className = 'msg muted'; msg.textContent = 'กำลังส่งสลิป…';
+  try {
+    const dataUrl = await toDataUrl(file);
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ api: 'slip', b: token, dataUrl, fileName: file.name }) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'ส่งไม่สำเร็จ');
+    msg.className = 'msg ok'; msg.textContent = '✓ ส่งสลิปแล้ว ' + (j.time || '') + ' ร้านจะตรวจและยืนยันให้ค่ะ';
+    D.slipSent = true; D.slipTime = j.time || D.slipTime;
+  } catch (e) {
+    msg.className = 'msg err'; msg.textContent = '⚠ ' + e.message;
+  } finally {
+    btn.disabled = false; ev.target.value = '';
+  }
 }
-/** ย่อรูปให้ด้านยาวไม่เกิน 1600px → JPEG (ส่งเร็วบนมือถือ) */
-async function shrink(file) {
-  const url = await readAsDataURL(file);
-  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
-  const s = Math.min(1, 1600 / Math.max(img.width, img.height));
-  const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-  return c.toDataURL('image/jpeg', 0.85);
+
+async function getPdf() {
+  const btn = document.getElementById('pdfBtn'), msg = document.getElementById('pdfMsg');
+  btn.disabled = true; msg.className = 'msg muted'; msg.textContent = 'กำลังสร้างไฟล์ PDF…';
+  try {
+    const j = await api({ api: 'pdf', b: token });
+    // เปิดไฟล์ในตัวดู Google Drive (ใช้ได้ทั้งในแอป LINE และมือถือ มีปุ่มดาวน์โหลด/พิมพ์ในตัว)
+    const id = (/[?&]id=([\w-]+)/.exec(j.url) || [])[1];
+    const view = id ? 'https://drive.google.com/file/d/' + id + '/view' : j.url;
+    msg.className = 'msg';
+    msg.innerHTML = '<a class="btn btn-main" href="' + esc(view) + '" target="_blank" rel="noopener">เปิดดู / พิมพ์ PDF</a>' +
+                    '<a class="btn btn-sub" href="' + esc(j.url) + '">ดาวน์โหลดไฟล์ PDF</a>';
+  } catch (e) {
+    msg.className = 'msg err'; msg.textContent = '⚠ ' + e.message;
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 load();
